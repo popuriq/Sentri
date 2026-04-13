@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentri — AppSec Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px;-webkit-font-smoothing:antialiased}
+html,body{height:100%}
+
+:root{
+  --white:    #ffffff;
+  --off:      #f6f5f2;
+  --stone:    #eeece7;
+  --border:   #e2dfd8;
+  --border2:  #ccc9c0;
+  --ink:      #19180e;
+  --ink2:     #3c3b32;
+  --ink3:     #78756a;
+  --ink4:     #a8a499;
+  --crit:     #b91c1c;
+  --crit-bg:  #fef2f2;
+  --crit-bd:  #fecaca;
+  --high:     #c2410c;
+  --high-bg:  #fff7ed;
+  --high-bd:  #fed7aa;
+  --med:      #92400e;
+  --med-bg:   #fffbeb;
+  --med-bd:   #fde68a;
+  --low:      #166534;
+  --low-bg:   #f0fdf4;
+  --low-bd:   #bbf7d0;
+  --blue:     #1d4ed8;
+  --blue-bg:  #eff6ff;
+  --sh-xs:    0 1px 2px rgba(25,24,14,.05);
+  --sh-sm:    0 2px 8px rgba(25,24,14,.07),0 1px 2px rgba(25,24,14,.04);
+  --sh-md:    0 6px 20px rgba(25,24,14,.09),0 2px 6px rgba(25,24,14,.05);
+  --r:        10px;
+  --r-sm:     6px;
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--off);color:var(--ink);
+  display:grid;
+  grid-template-columns:276px 1fr;
+  grid-template-rows:58px 1fr;
+  height:100vh;overflow:hidden;
+}
+
+/* ── Topbar ── */
+.topbar{
+  grid-column:1/-1;
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;
+  display:flex;align-items:center;gap:16px;
+  box-shadow:var(--sh-xs);
+  z-index:50;
+}
+
+.wordmark{
+  font-family:'Instrument Serif',serif;
+  font-size:1.4rem;letter-spacing:-.2px;
+  color:var(--ink);flex-shrink:0;
+  display:flex;align-items:baseline;gap:1px;
+}
+.wordmark b{color:var(--crit);font-weight:400}
+
+.sep{width:1px;height:22px;background:var(--border);flex-shrink:0}
+
+.ver{
+  font-family:'DM Mono',monospace;font-size:.6rem;
+  color:var(--ink4);background:var(--stone);
+  border:1px solid var(--border);
+  padding:2px 8px;border-radius:20px;letter-spacing:.3px;
+}
+
+.topbar-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+.sbadge{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:20px;
+  border:1px solid var(--border);background:var(--white);
+  font-family:'DM Mono',monospace;font-size:.62rem;
+  color:var(--ink3);cursor:default;
+  transition:border-color .15s;
+}
+.sbadge:hover{border-color:var(--border2)}
+
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:all .3s}
+.dot.on {background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.12);animation:dp 2.5s infinite}
+.dot.off{background:#dc2626}
+@keyframes dp{0%,100%{box-shadow:0 0 0 3px rgba(22,163,74,.12)}50%{box-shadow:0 0 0 5px rgba(22,163,74,.05)}}
+
+/* ── Sidebar ── */
+.sidebar{
+  background:var(--white);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:20px 16px 20px;
+  gap:0;overflow-y:auto;
+}
+
+.sl{
+  font-family:'DM Mono',monospace;
+  font-size:.57rem;font-weight:500;
+  color:var(--ink4);text-transform:uppercase;letter-spacing:1.8px;
+  padding:0 6px;margin:16px 0 8px;
+}
+.sl:first-child{margin-top:0}
+
+/* Config card */
+.cfg{
+  background:var(--off);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+}
+
+.cfg-row{padding:12px 14px}
+.cfg-row + .cfg-row{border-top:1px solid var(--border)}
+
+.fl{
+  font-size:.65rem;font-weight:600;
+  color:var(--ink3);text-transform:uppercase;letter-spacing:.8px;
+  display:block;margin-bottom:6px;
+}
+
+input[type="text"]{
+  width:100%;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  color:var(--ink);
+  font-family:'DM Mono',monospace;font-size:.72rem;
+  padding:8px 11px;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+input[type="text"]:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+input[type="text"]::placeholder{color:var(--ink4)}
+
+.sw{position:relative;width:36px;height:20px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw-t{
+  position:absolute;inset:0;
+  background:var(--border2);border-radius:20px;
+  cursor:pointer;transition:background .2s;
+}
+.sw-t::before{
+  content:'';position:absolute;left:2px;top:2px;
+  width:16px;height:16px;
+  background:var(--white);border-radius:50%;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);
+  transition:transform .2s;
+}
+.sw input:checked + .sw-t{background:#16a34a}
+.sw input:checked + .sw-t::before{transform:translateX(16px)}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between}
+.tl{font-size:.77rem;font-weight:500;color:var(--ink2)}
+.ts{font-size:.65rem;color:var(--ink4);margin-top:1px;font-family:'DM Mono',monospace}
+
+/* Model select */
+.sel-wrap{position:relative}
+.sel-wrap::after{
+  content:'';position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  width:0;height:0;
+  border:4px solid transparent;border-top-color:var(--ink3);
+  pointer-events:none;
+}
+select{
+  width:100%;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  color:var(--ink);font-family:'DM Mono',monospace;font-size:.7rem;
+  padding:8px 28px 8px 11px;outline:none;cursor:pointer;appearance:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+
+/* Stat cards */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:2px}
+.scard{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r);padding:11px 10px 9px;
+  text-align:center;box-shadow:var(--sh-xs);
+  transition:box-shadow .15s,transform .15s;
+}
+.scard:hover{box-shadow:var(--sh-sm);transform:translateY(-1px)}
+.sv{
+  font-family:'Instrument Serif',serif;
+  font-size:1.85rem;line-height:1;display:block;margin-bottom:2px;
+}
+.sk{
+  font-family:'DM Mono',monospace;font-size:.57rem;font-weight:500;
+  color:var(--ink4);text-transform:uppercase;letter-spacing:1px;
+}
+
+/* Buttons */
+.btn-p{
+  width:100%;padding:11px;
+  background:var(--ink);color:var(--white);
+  border:none;border-radius:var(--r);
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:.85rem;
+  cursor:pointer;letter-spacing:.1px;
+  box-shadow:var(--sh-sm);
+  transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-p:hover{background:var(--ink2);box-shadow:var(--sh-md);transform:translateY(-1px)}
+.btn-p:active{transform:none}
+.btn-p:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+
+.btn-d{
+  width:100%;padding:9px;margin-top:6px;
+  background:transparent;color:var(--crit);
+  border:1px solid var(--crit-bd);border-radius:var(--r);
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:.8rem;
+  cursor:pointer;transition:all .15s;display:none;
+}
+.btn-d:hover{background:var(--crit-bg)}
+.btn-d.show{display:block}
+
+.btn-e{
+  width:100%;padding:9px;margin-top:6px;
+  background:var(--blue-bg);color:var(--blue);
+  border:1px solid rgba(29,78,216,.2);border-radius:var(--r);
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:.8rem;
+  cursor:pointer;transition:all .15s;display:none;
+}
+.btn-e:hover{background:#dbeafe}
+.btn-e.show{display:block}
+
+/* ── Main ── */
+.main{display:flex;flex-direction:column;overflow:hidden}
+
+.pbar{height:0;overflow:hidden;transition:height .3s;background:var(--white);border-bottom:1px solid var(--border);flex-shrink:0}
+.pbar.on{height:50px}
+.pbar-in{height:100%;display:flex;align-items:center;gap:14px;padding:0 24px}
+.ptrack{flex:1;height:3px;background:var(--stone);border-radius:3px;overflow:hidden}
+.pfill{height:100%;width:0%;background:linear-gradient(90deg,#1d4ed8,#0ea5e9);border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.pfile{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--ink4);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:380px}
+.ppct{font-family:'DM Mono',monospace;font-size:.66rem;font-weight:500;color:var(--ink3);white-space:nowrap}
+
+.ticker{
+  padding:5px 24px;font-family:'DM Mono',monospace;font-size:.62rem;
+  color:var(--blue);background:var(--blue-bg);
+  border-bottom:1px solid rgba(29,78,216,.1);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:none;flex-shrink:0;
+}
+.ticker.show{display:block}
+
+/* Tabs */
+.tabs{
+  display:flex;background:var(--white);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;flex-shrink:0;
+}
+.tab{
+  padding:13px 16px 12px;font-size:.76rem;font-weight:500;
+  cursor:pointer;color:var(--ink3);
+  border-bottom:2px solid transparent;
+  transition:all .15s;
+  display:flex;align-items:center;gap:7px;white-space:nowrap;user-select:none;
+}
+.tab:hover{color:var(--ink2)}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+
+.tbadge{
+  background:var(--stone);color:var(--ink3);
+  border-radius:20px;padding:1px 7px;
+  font-size:.58rem;font-weight:600;font-family:'DM Mono',monospace;
+  min-width:20px;text-align:center;transition:all .2s;
+}
+.tab.on .tbadge{background:var(--ink);color:var(--white)}
+
+/* Content */
+.content{flex:1;overflow-y:auto;padding:22px 24px 48px}
+.panel{display:none}.panel.on{display:block}
+
+/* Empty */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:50vh;gap:10px;text-align:center}
+.ei{font-size:2.8rem;opacity:.1}
+.eh{font-family:'Instrument Serif',serif;font-size:1.35rem;color:var(--ink);opacity:.22}
+.es{font-size:.75rem;color:var(--ink4);line-height:1.65;font-family:'DM Mono',monospace}
+
+/* Filters */
+.frow{display:none;gap:7px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.frow.show{display:flex}
+.fsrch{
+  flex:1;min-width:180px;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  color:var(--ink);font-family:'DM Mono',monospace;font-size:.7rem;
+  padding:7px 11px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.fsrch:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+.fsrch::placeholder{color:var(--ink4)}
+.fbtn{
+  padding:5px 13px;border-radius:20px;border:1px solid var(--border);
+  background:var(--white);color:var(--ink3);
+  font-size:.68rem;font-weight:500;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap;
+}
+.fbtn:hover{border-color:var(--border2);color:var(--ink)}
+.fbtn.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+
+/* Finding cards */
+.card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:7px;
+  box-shadow:var(--sh-xs);overflow:hidden;
+  animation:ci .18s ease;transition:box-shadow .15s;
+}
+.card:hover{box-shadow:var(--sh-sm)}
+@keyframes ci{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+.card-top{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;cursor:pointer;user-select:none}
+.card-top:hover{background:rgba(25,24,14,.015)}
+
+.sbar{width:3px;border-radius:3px;align-self:stretch;flex-shrink:0;min-height:18px}
+.sbar.CRITICAL{background:var(--crit)}.sbar.HIGH{background:var(--high)}.sbar.MEDIUM{background:var(--med)}.sbar.LOW{background:var(--low)}
+
+.card-meta{flex:1;min-width:0}
+.card-title{font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:5px}
+.card-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:'DM Mono',monospace;font-size:.61rem;color:var(--ink4)}
+.card-file{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:250px}
+
+.chip{
+  display:inline-flex;align-items:center;
+  padding:2px 7px;border-radius:4px;
+  font-family:'DM Mono',monospace;font-size:.58rem;font-weight:500;
+  border:1px solid;flex-shrink:0;
+}
+.chip.CRITICAL{background:var(--crit-bg);color:var(--crit);border-color:var(--crit-bd)}
+.chip.HIGH    {background:var(--high-bg);color:var(--high);border-color:var(--high-bd)}
+.chip.MEDIUM  {background:var(--med-bg); color:var(--med); border-color:var(--med-bd)}
+.chip.LOW     {background:var(--low-bg); color:var(--low); border-color:var(--low-bd)}
+.chip.ln      {background:var(--blue-bg);color:var(--blue);border-color:rgba(29,78,216,.2)}
+.chip.cwe     {background:var(--stone);  color:var(--ink3);border-color:var(--border)}
+.chip.st      {background:var(--stone);  color:var(--ink3);border-color:var(--border)}
+
+.chev{color:var(--ink4);font-size:.72rem;flex-shrink:0;margin-top:2px;transition:transform .2s}
+.chev.open{transform:rotate(180deg)}
+
+.card-body{display:none;padding:0 15px 14px;border-top:1px solid var(--border);padding-top:12px}
+.card-body.open{display:block}
+
+.blbl{font-family:'DM Mono',monospace;font-size:.57rem;font-weight:500;color:var(--ink4);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:5px;display:block}
+.bissue{font-size:.8rem;line-height:1.7;color:var(--ink2);margin-bottom:12px}
+.bfix{background:var(--low-bg);border:1px solid var(--low-bd);border-radius:var(--r-sm);padding:11px 13px}
+.bfix .blbl{color:var(--low)}
+.bfix-text{font-size:.78rem;line-height:1.65;color:var(--ink2)}
+
+/* Static cards */
+.stcard{
+  background:var(--white);border:1px solid var(--border);
+  border-left:3px dashed var(--border2);
+  border-radius:0 var(--r) var(--r) 0;
+  padding:13px 15px;margin-bottom:7px;
+  box-shadow:var(--sh-xs);animation:ci .18s ease;
+}
+.st-rule{font-family:'DM Mono',monospace;font-size:.7rem;font-weight:500;color:var(--ink2);margin:6px 0 3px}
+.st-file{font-family:'DM Mono',monospace;font-size:.61rem;color:var(--ink4);margin-bottom:7px}
+.st-msg{font-size:.77rem;color:var(--ink3);line-height:1.6}
+
+/* Log */
+.lrow{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:var(--r-sm);font-family:'DM Mono',monospace;font-size:.67rem;transition:background .1s;animation:li .12s ease}
+.lrow:hover{background:var(--white)}
+@keyframes li{from{opacity:0}to{opacity:1}}
+.lic{flex-shrink:0}
+.lpath{flex:1;color:var(--ink4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lpath.f{color:var(--ink2);font-weight:500}.lpath.s{color:var(--blue)}
+.li-issues{color:var(--crit);font-weight:600}
+.li-clean {color:var(--low)}
+.li-skip  {color:var(--ink4);font-size:.6rem}
+
+/* Error */
+.errbox{background:var(--crit-bg);border:1px solid var(--crit-bd);border-radius:var(--r);padding:16px 18px;font-family:'DM Mono',monospace;font-size:.74rem;color:var(--crit);line-height:1.7;white-space:pre-wrap}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* Sidebar stagger */
+.sidebar > *{animation:sbin .35s ease both}
+@keyframes sbin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+.sidebar > *:nth-child(1){animation-delay:.04s}
+.sidebar > *:nth-child(2){animation-delay:.08s}
+.sidebar > *:nth-child(3){animation-delay:.12s}
+.sidebar > *:nth-child(4){animation-delay:.16s}
+.sidebar > *:nth-child(5){animation-delay:.20s}
+.sidebar > *:nth-child(6){animation-delay:.24s}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="wordmark">Sentri</div>
+  <div class="sep"></div>
+  <span class="ver">v1.0.0</span>
+  <div class="topbar-r">
+    <div class="sbadge"><div class="dot" id="stDot"></div><span id="stTxt">static analysis</span></div>
+    <div class="sbadge"><div class="dot" id="llmDot"></div><span id="llmTxt">AI engine</span></div>
+    <a href="/setup" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-family:'DM Mono',monospace;font-size:.62rem;color:var(--ink3);text-decoration:none;transition:border-color .15s" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='var(--border)'">⚙ Setup</a>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+
+  <div class="sl">Configuration</div>
+
+  <div class="cfg">
+    <div class="cfg-row">
+      <span class="fl">Project Folder</span>
+      <input type="text" id="folderInput" placeholder="C:\Projects\MyApp">
+    </div>
+    <div class="cfg-row">
+      <span class="fl">AI Model</span>
+      <div class="sel-wrap" style="margin-top:0">
+        <select id="modelSel">
+          <option value="qwen2.5-coder:7b">qwen2.5-coder:7b — 8 GB</option>
+          <option value="qwen2.5-coder:14b">qwen2.5-coder:14b — 16 GB</option>
+          <option value="codellama:7b">codellama:7b</option>
+          <option value="deepseek-coder:6.7b">deepseek-coder:6.7b</option>
+          <option value="llama3.2:3b">llama3.2:3b — fast</option>
+        </select>
+      </div>
+    </div>
+    <div class="cfg-row">
+      <div class="toggle-row">
+        <div><div class="tl">Static analysis pass</div><div class="ts">Fast first-pass scan</div></div>
+        <label class="sw"><input type="checkbox" id="stToggle"><span class="sw-t"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="sl">Summary</div>
+
+  <div class="stats">
+    <div class="scard"><span class="sv" id="sF" style="color:var(--blue)">—</span><span class="sk">Files</span></div>
+    <div class="scard"><span class="sv" id="sT" style="color:var(--ink)">—</span><span class="sk">Findings</span></div>
+    <div class="scard"><span class="sv" id="sC" style="color:var(--crit)">—</span><span class="sk">Critical</span></div>
+    <div class="scard"><span class="sv" id="sH" style="color:var(--high)">—</span><span class="sk">High</span></div>
+  </div>
+
+  <div style="flex:1;min-height:12px"></div>
+
+  <div>
+    <button class="btn-p" id="btnScan" onclick="startScan()"><span>▶</span> Start Scan</button>
+    <button class="btn-d" id="btnStop" onclick="stopScan()">■ Stop Scan</button>
+    <button class="btn-e" id="btnExp"  onclick="exportReport()">↓ Export Report</button>
+  </div>
+
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+  <div class="pbar" id="pbar">
+    <div class="pbar-in">
+      <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+      <div class="pfile" id="pfile"></div>
+      <div class="ppct"  id="ppct">0%</div>
+    </div>
+  </div>
+  <div class="ticker" id="ticker"></div>
+
+  <nav class="tabs">
+    <div class="tab on"  id="tab-f" onclick="st('f')">Findings <span class="tbadge" id="cf">0</span></div>
+    <div class="tab"     id="tab-s" onclick="st('s')">Static Analysis <span class="tbadge" id="cs">0</span></div>
+    <div class="tab"     id="tab-l" onclick="st('l')">File Log <span class="tbadge" id="cl">0</span></div>
+  </nav>
+
+  <div class="content">
+
+    <div class="panel on" id="pnl-f">
+      <div class="empty" id="ef">
+        <div class="ei">🔎</div>
+        <div class="eh">Nothing to show</div>
+        <div class="es">Enter your project path and click Start Scan<br>Findings stream in as each file is reviewed</div>
+      </div>
+      <div class="frow" id="frow">
+        <input type="text" class="fsrch" id="fsrch" placeholder="Search by title, file, or keyword…" oninput="applyFilter()">
+        <button class="fbtn on"  onclick="sf('ALL',this)">All</button>
+        <button class="fbtn"     onclick="sf('CRITICAL',this)">Critical</button>
+        <button class="fbtn"     onclick="sf('HIGH',this)">High</button>
+        <button class="fbtn"     onclick="sf('MEDIUM',this)">Medium</button>
+        <button class="fbtn"     onclick="sf('LOW',this)">Low</button>
+      </div>
+      <div id="fl"></div>
+    </div>
+
+    <div class="panel" id="pnl-s">
+      <div class="empty" id="es">
+        <div class="ei">⚡</div>
+        <div class="eh">Not run</div>
+        <div class="es">Enable the static analysis toggle<br>before starting a scan</div>
+      </div>
+      <div id="sl2"></div>
+    </div>
+
+    <div class="panel" id="pnl-l">
+      <div class="empty" id="el">
+        <div class="ei">📋</div>
+        <div class="eh">No activity yet</div>
+        <div class="es">File progress appears here during a scan</div>
+      </div>
+      <div id="ll"></div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+const API='http://localhost:7788';
+let aif=[],stf=[];
+let filt='ALL',srch='';
+let scanning=false,es=null;
+let lc=0,ac=0,sc=0;
+let cnt={CRITICAL:0,HIGH:0,MEDIUM:0,LOW:0};
+
+// Status
+async function checkStatus(){
+  try{
+    const d=await fetch(`${API}/status`).then(r=>r.json());
+    sd('llm',d.llm,d.llm?`AI engine · ${d.models.length} model(s)`:'AI engine offline');
+    sd('st',d.static,d.static?'static analysis ready':'not installed');
+    if(d.models.length){
+      const sel=g('modelSel'),cur=sel.value;
+      sel.innerHTML='';
+      d.models.forEach(m=>{
+        const o=document.createElement('option');
+        o.value=m;o.textContent=m;
+        if(m===cur||(!cur&&m.includes('qwen2.5-coder')))o.selected=true;
+        sel.appendChild(o);
+      });
+    }
+  }catch{
+    sd('llm',false,'server offline');
+    sd('st',false,'—');
+  }
+}
+function sd(id,on,t){
+  g(id+'Dot').className='dot '+(on?'on':'off');
+  g(id+'Txt').textContent=t;
+}
+
+// Scan
+async function startScan(){
+  const folder=g('folderInput').value.trim();
+  const model=g('modelSel').value;
+  const useSt=g('stToggle').checked;
+  if(!folder){alert('Please enter your project folder path.');return;}
+  aif=[];stf=[];lc=ac=sc=0;
+  cnt={CRITICAL:0,HIGH:0,MEDIUM:0,LOW:0};
+  ['fl','sl2','ll'].forEach(id=>g(id).innerHTML='');
+  g('ef').style.display='none';
+  g('el').style.display='none';
+  g('es').style.display=useSt?'none':'flex';
+  g('frow').classList.remove('show');
+  upStats();upCnt();sp(0,0,0,'');
+  const r=await fetch(`${API}/scan`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folder,model,static:useSt})});
+  const d=await r.json();
+  if(d.error){alert(d.error);return;}
+  scanning=true;
+  g('btnScan').disabled=true;
+  g('btnStop').classList.add('show');
+  g('btnExp').classList.remove('show');
+  g('pbar').classList.add('on');
+  g('ticker').classList.add('show');
+  if(es)es.close();
+  es=new EventSource(`${API}/stream`);
+  es.onmessage=onEv;
+  es.onerror=()=>{if(scanning)done();};
+}
+
+function onEv(e){
+  const{event,data}=JSON.parse(e.data);
+  if(event==='start'){
+    addLog('🚀',`Scanning: ${data.folder}`,'s');
+    addLog('🤖',`Model: ${data.model}`,'s');
+    if(data.static)addLog('⚡','Running static analysis first pass…','s');
+  }
+  else if(event==='status')addLog('ℹ',data.message,'s');
+  else if(event==='files_found'){
+    addLog('📁',`Found ${data.count} source files`,'s');
+    g('sF').textContent=data.count;
+  }
+  else if(event==='static_done'){
+    sc=data.count;upCnt();
+    data.findings.forEach(f=>addStFinding(f));
+    addLog('⚡',`Static analysis: ${data.count} finding(s)`,'s');
+    g('es').style.display='none';
+  }
+  else if(event==='progress'){
+    sp(data.current,data.total,data.pct,data.file);
+    g('ticker').textContent=`Reviewing ${data.file}  (${data.size_kb} KB)`;
+  }
+  else if(event==='file_result'){
+    lc++;upCnt();
+    if(data.status==='issues'&&data.findings.length){
+      data.findings.forEach(f=>addFinding(f));
+      addLog('⚠',data.file,'f',data.findings.length);
+    }else if(data.status==='clean')addLog('✓',data.file,'c');
+    else if(data.status==='error')addLog('✗',`${data.file} — ${data.error}`,'e');
+    else addLog('○',data.file);
+  }
+  else if(event==='skipped')addLog('⏭',`${data.file} — ${data.reason}`,'sk');
+  else if(event==='error'){
+    g('fl').innerHTML=`<div class="errbox">Error: ${data.message}</div>`;
+    g('ef').style.display='none';done();
+  }
+  else if(event==='done'){
+    sp(data.total_files,data.total_files,100,'');
+    g('ticker').textContent=`Scan complete — ${data.llm_findings} AI findings · ${data.static_findings} static · ${data.skipped} skipped`;
+    addLog('🏁',`Done. ${data.total_findings} findings across ${data.scanned} files.`,'s');
+    done();
+    if(aif.length)g('frow').classList.add('show');
+    if(!aif.length&&g('fl').innerHTML===''){
+      g('ef').style.display='flex';
+      g('ef').querySelector('.eh').textContent='No issues found';
+      g('ef').querySelector('.es').textContent='The AI review found no security vulnerabilities.';
+    }
+  }
+}
+
+function done(){
+  scanning=false;if(es)es.close();
+  g('btnScan').disabled=false;
+  g('btnStop').classList.remove('show');
+  g('btnExp').classList.add('show');
+}
+function stopScan(){fetch(`${API}/stop`);done();}
+
+// Findings
+function addFinding(f){
+  aif.push(f);ac++;
+  cnt[f.severity]=(cnt[f.severity]||0)+1;
+  upStats();upCnt();
+  if(mf(f))rf(f,g('fl'));
+}
+function mf(f){
+  if(filt!=='ALL'&&f.severity!==filt)return false;
+  if(srch){const q=srch.toLowerCase();return(f.title||'').toLowerCase().includes(q)||(f.file||'').toLowerCase().includes(q)||(f.issue||'').toLowerCase().includes(q);}
+  return true;
+}
+function rf(f,container){
+  const id='f'+Math.random().toString(36).slice(2);
+  const ln=f.line?`<span class="chip ln">L${f.line}</span>`:'';
+  const cw=f.cwe?`<span class="chip cwe">${x(f.cwe)}</span>`:'';
+  const d=document.createElement('div');
+  d.className='card';
+  d.innerHTML=`
+    <div class="card-top" onclick="tog('${id}')">
+      <div class="sbar ${f.severity}"></div>
+      <div class="card-meta">
+        <div class="card-title">${x(f.title||'Security Finding')}</div>
+        <div class="card-sub">
+          <span class="card-file">${x(f.file)}</span>
+          <span class="chip ${f.severity}">${f.severity}</span>
+          ${ln}${cw}
+        </div>
+      </div>
+      <span class="chev" id="cv-${id}">▾</span>
+    </div>
+    <div class="card-body" id="${id}">
+      <span class="blbl">Issue</span>
+      <div class="bissue">${x(f.issue)}</div>
+      ${f.fix?`<div class="bfix"><span class="blbl">Recommended Fix</span><div class="bfix-text">${x(f.fix)}</div></div>`:''}
+    </div>`;
+  container.appendChild(d);
+}
+function addStFinding(f){
+  stf.push(f);
+  const sev=f.severity==='ERROR'?'HIGH':f.severity==='WARNING'?'MEDIUM':'LOW';
+  const d=document.createElement('div');d.className='stcard';
+  d.innerHTML=`
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span class="chip ${sev}">${sev}</span>
+      <span class="chip st">static</span>
+      ${f.line?`<span class="chip ln">L${f.line}</span>`:''}
+    </div>
+    <div class="st-rule">${x(f.rule)}</div>
+    <div class="st-file">${x(f.file)}</div>
+    <div class="st-msg">${x(f.message)}</div>`;
+  g('sl2').appendChild(d);
+}
+function tog(id){g('cv-'+id).classList.toggle('open');g(id).classList.toggle('open');}
+function applyFilter(){srch=g('fsrch').value.trim();rerender();}
+function sf(sev,btn){filt=sev;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');rerender();}
+function rerender(){g('fl').innerHTML='';aif.filter(mf).forEach(f=>rf(f,g('fl')));}
+
+// Log
+function addLog(icon,text,type,count){
+  g('el').style.display='none';
+  const d=document.createElement('div');d.className='lrow';
+  let r='';
+  if(type==='f')r=`<span class="li-issues">${count} issue${count>1?'s':''}</span>`;
+  else if(type==='c')r=`<span class="li-clean">✓</span>`;
+  else if(type==='sk')r=`<span class="li-skip">skipped</span>`;
+  else if(type==='e')r=`<span class="li-issues">error</span>`;
+  d.innerHTML=`<span class="lic">${icon}</span><span class="lpath ${type==='f'?'f':''} ${type==='s'?'s':''}" title="${x(text)}">${x(text)}</span>${r}`;
+  g('ll').appendChild(d);g('ll').scrollTop=g('ll').scrollHeight;
+}
+
+// Helpers
+function g(id){return document.getElementById(id);}
+function x(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function sp(cur,tot,pct,file){g('pfill').style.width=pct+'%';g('ppct').textContent=pct+'%';g('pfile').textContent=file;}
+function upStats(){g('sT').textContent=aif.length||'—';g('sC').textContent=cnt.CRITICAL||'—';g('sH').textContent=cnt.HIGH||'—';}
+function upCnt(){g('cf').textContent=ac;g('cs').textContent=sc;g('cl').textContent=lc;}
+function st(n){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  g('tab-'+n).classList.add('on');g('pnl-'+n).classList.add('on');
+}
+
+// Export
+function exportReport(){
+  const sc2={CRITICAL:'#b91c1c',HIGH:'#c2410c',MEDIUM:'#92400e',LOW:'#166534'};
+  const bg={CRITICAL:'#fef2f2',HIGH:'#fff7ed',MEDIUM:'#fffbeb',LOW:'#f0fdf4'};
+  const folder=g('folderInput').value;
+  const rows=aif.map(f=>`<tr>
+    <td><span style="background:${bg[f.severity]};color:${sc2[f.severity]};padding:3px 9px;border-radius:4px;font-size:11px;font-weight:600;font-family:monospace">${f.severity}</span></td>
+    <td style="font-weight:500">${f.title||''}</td>
+    <td style="font-family:monospace;font-size:12px;color:#6b7280">${f.file}</td>
+    <td style="text-align:center;font-family:monospace;font-size:12px">${f.line||'–'}</td>
+    <td style="font-family:monospace;font-size:12px;color:#6b7280">${f.cwe||'–'}</td>
+    <td style="color:#374151">${f.issue}</td>
+    <td style="color:#166534">${f.fix||''}</td></tr>`).join('');
+  const strows=stf.map(f=>`<tr>
+    <td style="font-family:monospace;font-size:11px">${f.rule}</td>
+    <td style="font-family:monospace;font-size:12px;color:#6b7280">${f.file}</td>
+    <td style="text-align:center;font-family:monospace;font-size:12px">${f.line||'–'}</td>
+    <td style="color:#374151">${f.message}</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<title>Sentri Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'DM Sans',sans-serif;background:#f6f5f2;color:#19180e;padding:48px 40px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.hd{padding-bottom:24px;border-bottom:2px solid #e2dfd8;margin-bottom:32px}
+h1{font-family:'Instrument Serif',serif;font-size:2rem;margin-bottom:4px}h1 b{color:#b91c1c;font-weight:400}
+.meta{font-family:'DM Mono',monospace;font-size:12px;color:#a8a499;margin-top:4px}
+.sum{display:flex;gap:10px;margin-bottom:36px;flex-wrap:wrap}
+.sc{background:#fff;border:1px solid #e2dfd8;border-radius:10px;padding:14px 18px;text-align:center;min-width:90px}
+.sn{font-family:'Instrument Serif',serif;font-size:2rem;line-height:1;display:block}.sl2{font-family:'DM Mono',monospace;font-size:10px;color:#a8a499;text-transform:uppercase;letter-spacing:1px;margin-top:3px;display:block}
+h2{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;color:#a8a499;text-transform:uppercase;letter-spacing:2px;margin:28px 0 10px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;border:1px solid #e2dfd8;margin-bottom:28px}
+th{background:#f6f5f2;padding:9px 13px;text-align:left;border-bottom:1px solid #e2dfd8;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:1px;color:#78756a}
+td{padding:10px 13px;border-bottom:1px solid #f0ede8;vertical-align:top;font-size:13px}
+tr:last-child td{border-bottom:none}tr:hover td{background:#fafaf8}</style></head>
+<body>
+<div class="hd"><h1>Sentri</h1><div class="meta">Security Report &nbsp;·&nbsp; ${new Date().toLocaleString()} &nbsp;·&nbsp; ${folder}</div></div>
+<div class="sum">
+  <div class="sc"><span class="sn" style="color:#1d4ed8">${aif.length}</span><span class="sl2">AI Findings</span></div>
+  <div class="sc"><span class="sn" style="color:#b91c1c">${cnt.CRITICAL||0}</span><span class="sl2">Critical</span></div>
+  <div class="sc"><span class="sn" style="color:#c2410c">${cnt.HIGH||0}</span><span class="sl2">High</span></div>
+  <div class="sc"><span class="sn" style="color:#92400e">${cnt.MEDIUM||0}</span><span class="sl2">Medium</span></div>
+  <div class="sc"><span class="sn" style="color:#166534">${cnt.LOW||0}</span><span class="sl2">Low</span></div>
+  <div class="sc"><span class="sn" style="color:#78756a">${stf.length}</span><span class="sl2">Static</span></div>
+</div>
+${aif.length?`<h2>AI Security Findings</h2><table><thead><tr><th>Severity</th><th>Finding</th><th>File</th><th>Line</th><th>CWE</th><th>Issue</th><th>Fix</th></tr></thead><tbody>${rows}</tbody></table>`:''}
+${stf.length?`<h2>Static Analysis Findings</h2><table><thead><tr><th>Rule</th><th>File</th><th>Line</th><th>Message</th></tr></thead><tbody>${strows}</tbody></table>`:''}
+</body></html>`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download=`sentri-${new Date().toISOString().slice(0,10)}.html`;
+  a.click();
+}
+
+checkStatus();setInterval(checkStatus,8000);
+</script>
+</body>
+</html>

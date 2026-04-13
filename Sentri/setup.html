@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentri — Setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;font-size:15px}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:#f6f5f2;
+  color:#19180e;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:48px 20px 80px;
+}
+
+:root{
+  --white:  #ffffff;
+  --off:    #f6f5f2;
+  --stone:  #eeece7;
+  --border: #e2dfd8;
+  --ink:    #19180e;
+  --ink2:   #3c3b32;
+  --ink3:   #78756a;
+  --ink4:   #a8a499;
+  --green:  #16a34a;
+  --gbg:    #f0fdf4;
+  --gbd:    #bbf7d0;
+  --red:    #dc2626;
+  --rbg:    #fef2f2;
+  --rbd:    #fecaca;
+  --blue:   #1d4ed8;
+  --bbg:    #eff6ff;
+  --bbd:    #bfdbfe;
+  --amber:  #92400e;
+  --abg:    #fffbeb;
+  --abd:    #fde68a;
+  --sh:     0 2px 12px rgba(25,24,14,.08),0 1px 3px rgba(25,24,14,.05);
+  --sh-lg:  0 8px 32px rgba(25,24,14,.1),0 2px 8px rgba(25,24,14,.06);
+}
+
+/* ── Header ── */
+.header{text-align:center;margin-bottom:48px;animation:fadeDown .5s ease both}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+
+.logo{
+  width:56px;height:56px;
+  background:#19180e;
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin:0 auto 16px;
+  box-shadow:var(--sh);
+}
+
+.wordmark{
+  font-family:'Instrument Serif',serif;
+  font-size:2rem;letter-spacing:-.3px;
+  color:var(--ink);margin-bottom:6px;
+}
+
+.tagline{
+  font-size:.85rem;color:var(--ink3);
+  font-family:'DM Mono',monospace;
+}
+
+/* ── Progress track ── */
+.progress-track{
+  width:100%;max-width:560px;
+  display:flex;align-items:center;gap:0;
+  margin-bottom:36px;
+  animation:fadeUp .5s ease .1s both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.step-dot{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  flex:1;
+}
+
+.dot-circle{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:.72rem;font-weight:500;
+  border:2px solid var(--border);
+  background:var(--white);
+  color:var(--ink4);
+  transition:all .3s ease;
+  position:relative;z-index:1;
+}
+.dot-circle.done{background:var(--green);border-color:var(--green);color:#fff}
+.dot-circle.active{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 0 0 4px rgba(25,24,14,.1)}
+.dot-label{font-size:.62rem;color:var(--ink4);text-align:center;font-family:'DM Mono',monospace;white-space:nowrap;transition:color .3s}
+.dot-label.active{color:var(--ink);font-weight:500}
+.dot-label.done{color:var(--green)}
+
+.step-line{
+  flex:1;height:2px;background:var(--border);
+  margin-top:-18px;
+  transition:background .5s ease;
+  max-width:60px;
+}
+.step-line.done{background:var(--green)}
+
+/* ── Card ── */
+.card{
+  width:100%;max-width:560px;
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:var(--sh-lg);
+  overflow:hidden;
+  animation:fadeUp .4s ease .15s both;
+}
+
+.card-header{
+  padding:28px 32px 24px;
+  border-bottom:1px solid var(--border);
+  background:var(--off);
+}
+
+.step-label{
+  font-family:'DM Mono',monospace;
+  font-size:.6rem;font-weight:500;
+  color:var(--ink4);text-transform:uppercase;letter-spacing:1.5px;
+  margin-bottom:8px;
+}
+
+.step-title{
+  font-family:'Instrument Serif',serif;
+  font-size:1.5rem;letter-spacing:-.2px;
+  color:var(--ink);margin-bottom:6px;
+}
+
+.step-desc{font-size:.85rem;color:var(--ink3);line-height:1.6}
+
+.card-body{padding:28px 32px}
+
+/* ── Status box ── */
+.status-box{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 18px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--stone);
+  margin-bottom:20px;
+  transition:all .3s ease;
+}
+.status-box.ok   {background:var(--gbg);border-color:var(--gbd)}
+.status-box.fail {background:var(--rbg);border-color:var(--rbd)}
+.status-box.warn {background:var(--abg);border-color:var(--abd)}
+.status-box.checking{background:var(--bbg);border-color:var(--bbd)}
+
+.status-icon{font-size:1.4rem;flex-shrink:0}
+.status-text .st{font-weight:600;font-size:.85rem;color:var(--ink)}
+.status-text .ss{font-size:.75rem;color:var(--ink3);margin-top:2px;font-family:'DM Mono',monospace}
+
+/* ── Info blocks ── */
+.info-block{
+  background:var(--stone);border:1px solid var(--border);
+  border-radius:10px;padding:18px 20px;margin-bottom:16px;
+}
+.info-block h4{font-size:.82rem;font-weight:600;margin-bottom:10px;color:var(--ink)}
+.info-block p{font-size:.8rem;color:var(--ink3);line-height:1.65}
+
+.ram-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.ram-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:8px;padding:12px 10px;text-align:center;
+  cursor:pointer;transition:all .15s;
+}
+.ram-card:hover{border-color:var(--ink);transform:translateY(-1px);box-shadow:var(--sh)}
+.ram-card.selected{border-color:var(--ink);background:var(--ink);color:#fff}
+.ram-card .rc-ram{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--ink3);margin-bottom:4px}
+.ram-card.selected .rc-ram{color:rgba(255,255,255,.6)}
+.ram-card .rc-model{font-family:'DM Mono',monospace;font-size:.7rem;font-weight:500}
+
+/* Command block */
+.cmd-block{
+  background:var(--ink);color:#e2e8f0;
+  border-radius:8px;padding:14px 16px;
+  font-family:'DM Mono',monospace;font-size:.8rem;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:12px 0;
+}
+.cmd-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd-copy{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  color:#fff;border-radius:6px;padding:4px 10px;
+  font-family:'DM Mono',monospace;font-size:.62rem;
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:background .15s;
+}
+.cmd-copy:hover{background:rgba(255,255,255,.2)}
+
+/* Download button */
+.btn-download{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:13px;
+  background:var(--ink);color:#fff;
+  border:none;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:.9rem;
+  cursor:pointer;text-decoration:none;
+  transition:all .2s;box-shadow:var(--sh);
+  margin-bottom:10px;
+}
+.btn-download:hover{background:var(--ink2);box-shadow:var(--sh-lg);transform:translateY(-1px)}
+
+.btn-check{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:11px;
+  background:var(--white);color:var(--ink);
+  border:1px solid var(--border);border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:.85rem;
+  cursor:pointer;transition:all .15s;
+  margin-bottom:10px;
+}
+.btn-check:hover{border-color:var(--ink2);background:var(--off)}
+
+.btn-next{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:13px;
+  background:var(--green);color:#fff;
+  border:none;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-weight:700;font-size:.9rem;
+  cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(22,163,74,.3);
+  margin-top:4px;
+}
+.btn-next:hover{background:#15803d;transform:translateY(-1px);box-shadow:0 4px 16px rgba(22,163,74,.35)}
+.btn-next:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+
+.btn-skip{
+  width:100%;padding:9px;
+  background:transparent;color:var(--ink4);
+  border:none;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-size:.8rem;
+  cursor:pointer;transition:color .15s;margin-top:4px;
+}
+.btn-skip:hover{color:var(--ink3)}
+
+/* Model pill */
+.model-pills{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.mpill{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;
+  border:1px solid var(--border);border-radius:8px;
+  background:var(--white);cursor:pointer;
+  transition:all .15s;
+}
+.mpill:hover{border-color:var(--ink2)}
+.mpill.selected{border-color:var(--ink);background:var(--ink);color:#fff}
+.mpill .mp-name{font-family:'DM Mono',monospace;font-size:.78rem;font-weight:500;flex:1}
+.mpill .mp-ram{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--ink3)}
+.mpill.selected .mp-ram{color:rgba(255,255,255,.55)}
+.mpill .mp-size{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--ink4)}
+.mpill.selected .mp-size{color:rgba(255,255,255,.45)}
+.mpill .mp-rec{
+  font-size:.6rem;font-weight:600;padding:2px 7px;border-radius:10px;
+  background:var(--gbg);color:var(--green);border:1px solid var(--gbd);
+  white-space:nowrap;
+}
+.mpill.selected .mp-rec{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.2)}
+
+/* Spinner */
+.spin{
+  width:18px;height:18px;border:2px solid var(--border);
+  border-top-color:var(--ink);border-radius:50%;
+  animation:sp .7s linear infinite;flex-shrink:0;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* Success screen */
+.success{text-align:center;padding:40px 32px}
+.success-icon{font-size:3.5rem;margin-bottom:16px;animation:pop .4s cubic-bezier(.175,.885,.32,1.275) both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.success h2{font-family:'Instrument Serif',serif;font-size:1.7rem;margin-bottom:8px}
+.success p{color:var(--ink3);font-size:.85rem;line-height:1.6;margin-bottom:28px}
+
+/* Nav links */
+.nav-links{
+  display:flex;justify-content:center;gap:20px;
+  margin-top:24px;
+  font-size:.75rem;font-family:'DM Mono',monospace;color:var(--ink4);
+}
+.nav-links a{color:var(--ink4);text-decoration:none;transition:color .15s}
+.nav-links a:hover{color:var(--ink3)}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">🛡</div>
+  <div class="wordmark">Sentri</div>
+  <div class="tagline">Let's get you set up — no terminal needed</div>
+</div>
+
+<!-- Step progress track -->
+<div class="progress-track" id="progressTrack">
+  <div class="step-dot">
+    <div class="dot-circle active" id="dc0">1</div>
+    <div class="dot-label active" id="dl0">Runtime</div>
+  </div>
+  <div class="step-line" id="sl0"></div>
+  <div class="step-dot">
+    <div class="dot-circle" id="dc1">2</div>
+    <div class="dot-label" id="dl1">Model</div>
+  </div>
+  <div class="step-line" id="sl1"></div>
+  <div class="step-dot">
+    <div class="dot-circle" id="dc2">3</div>
+    <div class="dot-label" id="dl2">Verify</div>
+  </div>
+  <div class="step-line" id="sl2"></div>
+  <div class="step-dot">
+    <div class="dot-circle" id="dc3">4</div>
+    <div class="dot-label" id="dl3">Done</div>
+  </div>
+</div>
+
+<!-- Card -->
+<div class="card" id="card">
+
+  <!-- ── STEP 0: Install LLM Runtime ── -->
+  <div id="step0">
+    <div class="card-header">
+      <div class="step-label">Step 1 of 3</div>
+      <div class="step-title">Install the AI runtime</div>
+      <div class="step-desc">Sentri uses a free tool called <strong>Ollama</strong> to run AI models locally on your machine. Nothing is sent to the cloud.</div>
+    </div>
+    <div class="card-body">
+
+      <div class="status-box checking" id="runtimeStatus">
+        <div class="spin" id="runtimeSpin"></div>
+        <div class="status-text">
+          <div class="st">Checking for AI runtime…</div>
+          <div class="ss">Looking on localhost:11434</div>
+        </div>
+      </div>
+
+      <div id="runtimeInstallSection" style="display:none">
+        <div class="info-block">
+          <h4>📥 Download and install Ollama</h4>
+          <p>Click the button below to go to the download page. Run the installer — it takes about 2 minutes and requires no configuration.</p>
+        </div>
+
+        <a href="https://ollama.com/download" target="_blank" class="btn-download">
+          ↗ Download Ollama (free)
+        </a>
+
+        <button class="btn-check" onclick="checkRuntime()">
+          ✓ I installed it — check again
+        </button>
+      </div>
+
+      <div id="runtimeReadySection" style="display:none">
+        <div class="info-block">
+          <h4>✅ Ollama is running</h4>
+          <p>Your AI runtime is detected and ready. Click Continue to choose a model.</p>
+        </div>
+        <button class="btn-next" onclick="goStep(1)">Continue →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── STEP 1: Download a Model ── -->
+  <div id="step1" style="display:none">
+    <div class="card-header">
+      <div class="step-label">Step 2 of 3</div>
+      <div class="step-title">Download an AI model</div>
+      <div class="step-desc">Pick a model based on your computer's RAM. This is a one-time download — it stays on your machine.</div>
+    </div>
+    <div class="card-body">
+
+      <div id="existingModels" style="display:none">
+        <div class="status-box ok">
+          <div class="status-icon">✅</div>
+          <div class="status-text">
+            <div class="st">Models already installed</div>
+            <div class="ss" id="modelCount">Found on your machine</div>
+          </div>
+        </div>
+        <button class="btn-next" onclick="goStep(2)">Continue →</button>
+        <button class="btn-skip" onclick="showModelDownload()">Download a different model instead</button>
+      </div>
+
+      <div id="modelDownloadSection">
+        <div class="info-block">
+          <h4>How much RAM does your computer have?</h4>
+          <p style="margin-bottom:12px">Not sure? On Windows: press <strong>Win + R</strong>, type <code>dxdiag</code>, look for <strong>Memory</strong>.</p>
+          <div class="ram-grid">
+            <div class="ram-card selected" id="ram8" onclick="selectRam(8)">
+              <div class="rc-ram">8 GB RAM</div>
+              <div class="rc-model">7B model</div>
+            </div>
+            <div class="ram-card" id="ram16" onclick="selectRam(16)">
+              <div class="rc-ram">16 GB RAM</div>
+              <div class="rc-model">14B model</div>
+            </div>
+            <div class="ram-card" id="ram32" onclick="selectRam(32)">
+              <div class="rc-ram">32+ GB RAM</div>
+              <div class="rc-model">32B model</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-block" style="margin-top:4px">
+          <h4>Selected model</h4>
+          <div class="model-pills">
+            <div class="mpill selected" id="selectedModelPill">
+              <span class="mp-name" id="selectedModelName">qwen2.5-coder:7b</span>
+              <span class="mp-size" id="selectedModelSize">~4.7 GB download</span>
+              <span class="mp-rec">Recommended</span>
+            </div>
+          </div>
+          <p>Copy the command below and paste it into <strong>Command Prompt</strong> (search "cmd" in your Start menu). The download will start automatically.</p>
+          <div class="cmd-block">
+            <span class="cmd-text" id="pullCmd">ollama pull qwen2.5-coder:7b</span>
+            <button class="cmd-copy" onclick="copyCmd()">Copy</button>
+          </div>
+          <p style="margin-top:8px;font-size:.75rem;color:var(--ink4)">The download may take a few minutes depending on your internet speed. Once done, come back here.</p>
+        </div>
+
+        <button class="btn-check" onclick="checkModels()">
+          ✓ Download finished — check again
+        </button>
+
+        <div class="status-box" id="modelStatus" style="display:none;margin-top:12px">
+          <div class="status-icon" id="modelStatusIcon">⏳</div>
+          <div class="status-text">
+            <div class="st" id="modelStatusTitle">Checking…</div>
+            <div class="ss" id="modelStatusSub"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── STEP 2: Verify ── -->
+  <div id="step2" style="display:none">
+    <div class="card-header">
+      <div class="step-label">Step 3 of 3</div>
+      <div class="step-title">Verify everything works</div>
+      <div class="step-desc">Let's do a quick check to make sure Sentri can talk to your AI model.</div>
+    </div>
+    <div class="card-body">
+
+      <div class="status-box checking" id="verifyStatus">
+        <div class="spin"></div>
+        <div class="status-text">
+          <div class="st">Running checks…</div>
+          <div class="ss">This takes a few seconds</div>
+        </div>
+      </div>
+
+      <div id="verifyResults" style="display:none">
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px" id="checkList"></div>
+        <button class="btn-next" id="verifyNext" onclick="goStep(3)" disabled>Continue →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── STEP 3: Done ── -->
+  <div id="step3" style="display:none">
+    <div class="success">
+      <div class="success-icon">🎉</div>
+      <h2>You're all set!</h2>
+      <p>Sentri is configured and ready to scan your code.<br>Everything runs locally — your code never leaves this machine.</p>
+      <a href="/dashboard" class="btn-download" style="max-width:320px;margin:0 auto">
+        Open Sentri Dashboard →
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Nav -->
+<div class="nav-links">
+  <a href="/dashboard">Skip setup → go to dashboard</a>
+  <span>·</span>
+  <a href="https://github.com/yourusername/sentri" target="_blank">GitHub</a>
+</div>
+
+<script>
+const API = 'http://localhost:7788';
+let currentStep = 0;
+let selectedRam = 8;
+const models = {
+  8:  { name: 'qwen2.5-coder:7b',  size: '~4.7 GB', label: 'Best for 8 GB RAM' },
+  16: { name: 'qwen2.5-coder:14b', size: '~9 GB',   label: 'Best for 16 GB RAM' },
+  32: { name: 'qwen2.5-coder:32b', size: '~20 GB',  label: 'Best for 32+ GB RAM' },
+};
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function g(id) { return document.getElementById(id); }
+
+function setProgress(step) {
+  for (let i = 0; i < 4; i++) {
+    const dc = g('dc' + i);
+    const dl = g('dl' + i);
+    dc.className = 'dot-circle ' + (i < step ? 'done' : i === step ? 'active' : '');
+    dl.className = 'dot-label '  + (i < step ? 'done' : i === step ? 'active' : '');
+    dc.textContent = i < step ? '✓' : (i + 1);
+    if (i < 3) g('sl' + i).className = 'step-line ' + (i < step ? 'done' : '');
+  }
+}
+
+function goStep(n) {
+  g('step' + currentStep).style.display = 'none';
+  currentStep = n;
+  g('step' + n).style.display = 'block';
+  setProgress(n);
+  if (n === 2) runVerify();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function copyCmd() {
+  const cmd = g('pullCmd').textContent;
+  navigator.clipboard.writeText(cmd).then(() => {
+    const btn = document.querySelector('.cmd-copy');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+function selectRam(gb) {
+  selectedRam = gb;
+  [8, 16, 32].forEach(r => g('ram' + r).className = 'ram-card' + (r === gb ? ' selected' : ''));
+  const m = models[gb];
+  g('selectedModelName').textContent = m.name;
+  g('selectedModelSize').textContent = m.size;
+  g('pullCmd').textContent = 'ollama pull ' + m.name;
+}
+
+// ── Step 0: Check runtime ─────────────────────────────────────────────────────
+async function checkRuntime() {
+  const box = g('runtimeStatus');
+  box.className = 'status-box checking';
+  box.innerHTML = `<div class="spin"></div>
+    <div class="status-text">
+      <div class="st">Checking for AI runtime…</div>
+      <div class="ss">Looking on localhost:11434</div>
+    </div>`;
+  g('runtimeInstallSection').style.display = 'none';
+  g('runtimeReadySection').style.display   = 'none';
+
+  try {
+    const r = await fetch(`${API}/status`);
+    const d = await r.json();
+    if (d.llm) {
+      box.className = 'status-box ok';
+      box.innerHTML = `<div class="status-icon">✅</div>
+        <div class="status-text">
+          <div class="st">AI runtime detected</div>
+          <div class="ss">Running on localhost:11434 · ${d.models.length} model(s) found</div>
+        </div>`;
+      // If models already present, skip model step
+      if (d.models.length > 0) {
+        setTimeout(() => goStep(2), 800);
+      } else {
+        g('runtimeReadySection').style.display = 'block';
+      }
+    } else {
+      throw new Error('not running');
+    }
+  } catch {
+    box.className = 'status-box fail';
+    box.innerHTML = `<div class="status-icon">❌</div>
+      <div class="status-text">
+        <div class="st">AI runtime not found</div>
+        <div class="ss">Please install Ollama below, then click check again</div>
+      </div>`;
+    g('runtimeInstallSection').style.display = 'block';
+  }
+}
+
+// ── Step 1: Check models ──────────────────────────────────────────────────────
+async function checkModelList() {
+  try {
+    const r = await fetch(`${API}/status`);
+    const d = await r.json();
+    if (d.models && d.models.length > 0) {
+      g('existingModels').style.display = 'block';
+      g('modelDownloadSection').style.display = 'none';
+      g('modelCount').textContent = `${d.models.length} model(s): ${d.models.slice(0,2).join(', ')}${d.models.length > 2 ? '…' : ''}`;
+    } else {
+      g('existingModels').style.display = 'none';
+      g('modelDownloadSection').style.display = 'block';
+    }
+  } catch {
+    g('existingModels').style.display = 'none';
+    g('modelDownloadSection').style.display = 'block';
+  }
+}
+
+function showModelDownload() {
+  g('existingModels').style.display = 'none';
+  g('modelDownloadSection').style.display = 'block';
+}
+
+async function checkModels() {
+  const box = g('modelStatus');
+  box.style.display = 'flex';
+  box.className = 'status-box checking';
+  g('modelStatusIcon').textContent = '';
+  box.querySelector('.status-icon').innerHTML = '<div class="spin"></div>';
+  g('modelStatusTitle').textContent = 'Checking installed models…';
+  g('modelStatusSub').textContent   = '';
+
+  try {
+    const r = await fetch(`${API}/status`);
+    const d = await r.json();
+    if (d.models && d.models.length > 0) {
+      box.className = 'status-box ok';
+      box.querySelector('.status-icon').textContent = '✅';
+      g('modelStatusTitle').textContent = `${d.models.length} model(s) ready`;
+      g('modelStatusSub').textContent   = d.models.slice(0,3).join(', ');
+      setTimeout(() => goStep(2), 1000);
+    } else {
+      box.className = 'status-box warn';
+      box.querySelector('.status-icon').textContent = '⚠';
+      g('modelStatusTitle').textContent = 'No models found yet';
+      g('modelStatusSub').textContent   = 'Make sure the download finished, then try again';
+    }
+  } catch {
+    box.className = 'status-box fail';
+    box.querySelector('.status-icon').textContent = '❌';
+    g('modelStatusTitle').textContent = 'Could not reach AI runtime';
+    g('modelStatusSub').textContent   = 'Make sure Ollama is running';
+  }
+}
+
+// ── Step 2: Verify ────────────────────────────────────────────────────────────
+async function runVerify() {
+  const checks = [
+    { label: 'AI runtime reachable',  key: 'llm' },
+    { label: 'At least one model installed', key: 'models' },
+    { label: 'Sentri server running', key: 'server' },
+  ];
+
+  g('verifyStatus').style.display  = 'flex';
+  g('verifyResults').style.display = 'none';
+
+  await new Promise(r => setTimeout(r, 800));
+
+  let allOk = true;
+  const results = [];
+
+  try {
+    const r  = await fetch(`${API}/status`);
+    const d  = await r.json();
+    results.push({ label: 'AI runtime reachable',       ok: d.llm });
+    results.push({ label: 'AI model installed',         ok: d.models && d.models.length > 0, sub: d.models ? d.models[0] : '' });
+    results.push({ label: 'Sentri server running',      ok: true });
+    results.push({ label: 'Static analysis (optional)', ok: d.static, optional: true });
+    allOk = d.llm && d.models && d.models.length > 0;
+  } catch {
+    results.push({ label: 'AI runtime reachable',  ok: false });
+    results.push({ label: 'AI model installed',    ok: false });
+    results.push({ label: 'Sentri server running', ok: false });
+    allOk = false;
+  }
+
+  g('verifyStatus').style.display  = 'none';
+  g('verifyResults').style.display = 'block';
+
+  const list = g('checkList');
+  list.innerHTML = '';
+  results.forEach(c => {
+    const div = document.createElement('div');
+    div.style.cssText = `display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;border:1px solid ${c.ok ? 'var(--gbd)' : c.optional ? 'var(--border)' : 'var(--rbd)'};background:${c.ok ? 'var(--gbg)' : c.optional ? 'var(--stone)' : 'var(--rbg)'}`;
+    div.innerHTML = `
+      <span style="font-size:1rem;flex-shrink:0">${c.ok ? '✅' : c.optional ? '○' : '❌'}</span>
+      <div>
+        <div style="font-size:.82rem;font-weight:600;color:var(--ink)">${c.label}${c.optional ? ' <span style="font-size:.62rem;color:var(--ink4);font-weight:400">(optional)</span>' : ''}</div>
+        ${c.sub ? `<div style="font-size:.7rem;font-family:'DM Mono',monospace;color:var(--ink3);margin-top:2px">${c.sub}</div>` : ''}
+        ${!c.ok && !c.optional ? `<div style="font-size:.72rem;color:var(--red);margin-top:2px">Go back and complete the previous steps</div>` : ''}
+      </div>`;
+    list.appendChild(div);
+  });
+
+  const btn = g('verifyNext');
+  btn.disabled = !allOk;
+  if (!allOk) {
+    btn.textContent = 'Fix issues above first';
+    btn.style.background = 'var(--ink3)';
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+checkRuntime();
+
+// On step 1, check existing models
+g('step0').addEventListener('click', () => {});
+const origGoStep = goStep;
+window.goStep = function(n) {
+  origGoStep(n);
+  if (n === 1) checkModelList();
+};
+</script>
+</body>
+</html>
